@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Doubling and Halving Trainer - Mr. McLean Math</title>
+<style>
+:root{
+  --bg:#0b0f14;
+  --card:#121821;
+  --ink:#e8eef6;
+  --muted:#9bb0c9;
+  --accent:#5cc8ff;
+  --good:#36d399;
+  --bad:#ff6b6b;
+  --warn:#ffd166;
+  --outline:#263041;
+  --shadow:0 8px 24px rgba(0,0,0,.35);
+}
+body{
+  margin:0;
+  font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+  background:var(--bg);
+  color:var(--ink);
+}
+.wrap{max-width:1100px;margin:0 auto;padding:16px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
+h1{font-size:clamp(20px,3.5vw,30px);margin:0}
+.card{
+  background:var(--card);
+  border:1px solid var(--outline);
+  border-radius:16px;
+  box-shadow:var(--shadow);
+  padding:14px;
+}
+.row{display:flex;flex-wrap:wrap;gap:12px}
+.section{flex:1 1 320px}
+label{font-size:14px;color:var(--muted)}
+select,input,button{
+  background:#0e141b;
+  border:1px solid var(--outline);
+  color:var(--ink);
+  border-radius:10px;
+  padding:10px 12px;
+  font-size:14px;
+}
+button{cursor:pointer}
+button.primary{background:var(--accent);color:#001019;font-weight:800;border-color:transparent}
+button.ghost{background:transparent}
+button:disabled{opacity:.5;cursor:not-allowed}
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.badge{
+  display:inline-flex;
+  padding:6px 10px;
+  border-radius:999px;
+  border:1px solid var(--outline);
+  background:#0e141b;
+  color:var(--muted);
+  font-size:13px;
+}
+.status{display:flex;flex-wrap:wrap;gap:8px}
+.right{margin-left:auto}
+.toggle{display:inline-flex;align-items:center;gap:8px}
+.toggle input{accent-color:var(--accent)}
+
+#live{margin-top:12px}
+
+.question-area{
+  margin-top:18px;
+  display:flex;
+  justify-content:center;
+}
+.problem-card{
+  width:min(100%,760px);
+  border-radius:28px;
+  background:#181f2b;
+  border:2px solid #202a3a;
+  padding:22px;
+  box-sizing:border-box;
+}
+.skill-label{
+  font-size:18px;
+  color:var(--muted);
+  font-weight:700;
+  text-align:center;
+  margin-bottom:8px;
+}
+.big-question{
+  font-size:clamp(36px,7vw,72px);
+  font-weight:950;
+  text-align:center;
+  letter-spacing:.5px;
+}
+.number-chip{
+  display:inline-block;
+  padding:8px 18px;
+  border-radius:18px;
+  background:#0e141b;
+  border:1px solid var(--outline);
+  color:var(--accent);
+}
+.answer-row{
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  gap:10px;
+  margin-top:18px;
+}
+.qinput{
+  min-width:220px;
+  font-size:34px;
+  padding:10px 12px;
+  font-weight:800;
+  text-align:center;
+}
+.visual{
+  margin-top:20px;
+  display:none;
+}
+.visual-title{
+  font-size:22px;
+  font-weight:900;
+  margin-bottom:10px;
+}
+.visual-row{
+  display:flex;
+  flex-wrap:wrap;
+  gap:12px;
+  justify-content:center;
+}
+.visual-box{
+  background:#0e141b;
+  border:1px solid var(--outline);
+  border-radius:18px;
+  padding:14px;
+  min-width:160px;
+  text-align:center;
+}
+.visual-box b{
+  font-size:26px;
+  color:var(--accent);
+}
+.dots{
+  margin-top:10px;
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:center;
+  gap:4px;
+  max-width:170px;
+}
+.dot{
+  width:13px;
+  height:13px;
+  border-radius:4px;
+  background:var(--accent);
+}
+.arrow{
+  font-size:42px;
+  font-weight:900;
+  align-self:center;
+  color:var(--muted);
+}
+.feedback{
+  display:none;
+  margin-top:16px;
+  border-radius:12px;
+  padding:12px;
+  font-weight:800;
+  text-align:center;
+  font-size:20px;
+}
+.feedback.good{display:block;background:#102e21;color:#c6ffe1}
+.feedback.bad{display:block;background:#2b0b0b;color:#ffd5d5}
+.popup{
+  position:fixed;
+  bottom:24px;
+  left:50%;
+  transform:translateX(-50%);
+  padding:10px 16px;
+  border-radius:12px;
+  font-weight:900;
+  z-index:50;
+  box-shadow:var(--shadow);
+}
+.ok{background:var(--good);color:#002916}
+.no{background:var(--bad);color:#240000}
+.modal{
+  position:fixed;
+  inset:0;
+  display:none;
+  place-items:center;
+  background:rgba(0,0,0,.7);
+  z-index:100;
+}
+.modal.active{display:grid}
+.sheet{
+  background:var(--card);
+  border:1px solid var(--outline);
+  border-radius:16px;
+  width:92vw;
+  max-width:760px;
+  padding:16px;
+  box-shadow:var(--shadow);
+}
+.results{
+  margin-top:10px;
+  border-top:1px solid var(--outline);
+  padding-top:10px;
+}
+.rowline{
+  display:flex;
+  justify-content:space-between;
+  gap:12px;
+  padding:7px 0;
+  border-bottom:1px dashed var(--outline);
+  color:var(--muted);
+}
+.rowline b{color:var(--ink)}
+footer{margin-top:22px;text-align:center;color:var(--muted);font-size:13px}
+body.hc{
+  --bg:#000;
+  --card:#000;
+  --ink:#fff;
+  --muted:#fff;
+  --accent:#fff;
+  --outline:#fff;
+  --good:#0f0;
+  --bad:#f00;
+}
+@media(max-width:700px){
+  .answer-row{flex-wrap:wrap}
+  .qinput{width:100%}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>Doubling and Halving Trainer</h1>
+  <div class="controls">
+    <label class="toggle"><input id="hcToggle" type="checkbox"> High Contrast</label>
+    <label class="toggle"><input id="soundToggle" type="checkbox" checked> Sound</label>
+  </div>
+</header>
+
+<div class="row">
+  <section class="card section">
+    <div class="controls">
+      <div>
+        <label>Skill</label><br>
+        <select id="skill">
+          <option value="double">Doubling</option>
+          <option value="half">Halving</option>
+          <option value="mix">Mixed: Doubling and Halving</option>
+        </select>
+      </div>
+      <div>
+        <label>Number Type</label><br>
+        <select id="numType">
+          <option value="whole">Whole Numbers</option>
+          <option value="decimal">Decimals</option>
+          <option value="mix">Mixed</option>
+        </select>
+      </div>
+      <div>
+        <label>Session</label><br>
+        <select id="sessionType">
+          <option value="mastery" selected>Mastery</option>
+          <option value="endless">Endless</option>
+        </select>
+      </div>
+    </div>
+  </section>
+
+  <section class="card section">
+    <div class="controls">
+      <div>
+        <label>Whole Number Digits</label><br>
+        <select id="digits">
+          <option value="1">1 digit</option>
+          <option value="2">2 digits</option>
+          <option value="3" selected>3 digits</option>
+          <option value="4">4 digits</option>
+          <option value="5">5 digits</option>
+          <option value="6">6 digits</option>
+        </select>
+      </div>
+      <div>
+        <label>Decimal Places</label><br>
+        <select id="decimals">
+          <option value="1" selected>1 decimal place</option>
+          <option value="2">2 decimal places</option>
+          <option value="3">3 decimal places</option>
+        </select>
+      </div>
+      <div>
+        <label>Timer</label><br>
+        <select id="timerSel">
+          <option value="off" selected>Off</option>
+          <option value="30">30 s</option>
+          <option value="60">60 s</option>
+          <option value="90">90 s</option>
+          <option value="120">120 s</option>
+          <option value="180">180 s</option>
+        </select>
+      </div>
+    </div>
+    <div class="controls" style="margin-top:10px">
+      <label class="toggle"><input id="instantToggle" type="checkbox"> Instant Check</label>
+    </div>
+  </section>
+</div>
+
+<section class="card" id="live" style="display:none">
+  <div class="controls">
+    <div class="status">
+      <span class="badge" id="skillBadge">Skill: Double</span>
+      <span class="badge" id="timerBadge">Timer: Off</span>
+      <span class="badge" id="countBadge">Done 0/20</span>
+      <span class="badge" id="scoreBadge">Score 0</span>
+      <span class="badge" id="streakBadge">Streak 0</span>
+      <span class="badge" id="accBadge">Accuracy -</span>
+    </div>
+    <span class="right"></span>
+    <button id="nextBtn" class="ghost" disabled>Next</button>
+  </div>
+
+  <div class="question-area">
+    <div class="problem-card">
+      <div class="skill-label" id="promptLabel">Double this number</div>
+      <div class="big-question">
+        <span id="questionText">Double</span>
+        <span class="number-chip" id="numberText">0</span>
+      </div>
+
+      <div class="answer-row">
+        <input id="answer" class="qinput" inputmode="decimal" autocomplete="off">
+        <button id="submitBtn" class="primary">Submit</button>
+      </div>
+
+      <div id="feedback" class="feedback"></div>
+
+      <div id="visual" class="visual">
+        <div class="visual-title" id="visualTitle">Answer</div>
+        <div class="visual-row" id="visualRow"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>Created by Mr. McLean Math</footer>
+</div>
+
+<div id="resultsModal" class="modal">
+  <div class="sheet">
+    <h2>Session Complete</h2>
+    <p id="resultsSummary">Nice work.</p>
+    <div id="resultsList" class="results"></div>
+    <div class="controls" style="margin-top:12px">
+      <button id="restartBtn" class="primary">Start New Session</button>
+      <button id="closeResults" class="ghost">Close</button>
+    </div>
+  </div>
+</div>
+
+<div id="popup" class="popup" style="display:none"></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const rnd = (a,b) => Math.floor(Math.random()*(b-a+1))+a;
+
+let session = null;
+let timerId = null;
+
+function beep(ok=true){
+  if(!$('#soundToggle').checked) return;
+  const ctx = new (window.AudioContext || window.webkitAudioContext)();
+  const o = ctx.createOscillator();
+  const g = ctx.createGain();
+  o.connect(g);
+  g.connect(ctx.destination);
+  o.type = ok ? 'sine' : 'square';
+  o.frequency.value = ok ? 880 : 260;
+  g.gain.value = 0.0001;
+  const now = ctx.currentTime;
+  g.gain.exponentialRampToValueAtTime(0.2, now + .01);
+  g.gain.exponentialRampToValueAtTime(0.0001, now + .25);
+  o.start();
+  o.stop(now + .27);
+  o.onended = () => ctx.close();
+}
+
+function popup(msg, ok=true){
+  const el = $('#popup');
+  el.textContent = msg;
+  el.className = 'popup ' + (ok ? 'ok' : 'no');
+  el.style.display = 'block';
+  setTimeout(() => el.style.display = 'none', 1000);
+}
+
+function formatScaled(value, scale){
+  let n = value / scale;
+  let s = n.toFixed(String(scale).length - 1);
+  s = s.replace(/\.?0+$/,'');
+  return s;
+}
+
+function makeWhole(digits, mustBeEven){
+  const min = digits === 1 ? 1 : Math.pow(10,digits-1);
+  const max = Math.pow(10,digits)-1;
+  let n = rnd(min,max);
+  if(mustBeEven && n % 2 !== 0) n++;
+  if(n > max) n -= 2;
+  return {
+    display:String(n),
+    scaled:n,
+    scale:1
+  };
+}
+
+function makeDecimal(dp, mustHalveCleanly){
+  const scale = Math.pow(10,dp);
+  const min = 1 * scale;
+  const max = 99 * scale + (scale - 1);
+  let scaled = rnd(min,max);
+  if(mustHalveCleanly && scaled % 2 !== 0) scaled++;
+  if(scaled > max) scaled -= 2;
+  return {
+    display:formatScaled(scaled,scale),
+    scaled,
+    scale
+  };
+}
+
+function generateItem(){
+  const skillSetting = $('#skill').value;
+  const typeSetting = $('#numType').value;
+
+  const skill = skillSetting === 'mix'
+    ? (Math.random() < 0.5 ? 'double' : 'half')
+    : skillSetting;
+
+  const type = typeSetting === 'mix'
+    ? (Math.random() < 0.5 ? 'whole' : 'decimal')
+    : typeSetting;
+
+  let base;
+  if(type === 'whole'){
+    base = makeWhole(Number($('#digits').value), skill === 'half');
+  }else{
+    base = makeDecimal(Number($('#decimals').value), skill === 'half');
+  }
+
+  const ansScaled = skill === 'double' ? base.scaled * 2 : base.scaled / 2;
+
+  return {
+    skill,
+    type,
+    display:base.display,
+    scaled:base.scaled,
+    scale:base.scale,
+    ansScaled,
+    ansDisplay:formatScaled(ansScaled,base.scale)
+  };
+}
+
+function factKey(item){
+  return item.skill + ':' + item.display;
+}
+
+function prettyFact(item){
+  return item.skill === 'double'
+    ? 'Double ' + item.display
+    : 'Half of ' + item.display;
+}
+
+function buildPool(){
+  const pool = [];
+  const seen = new Set();
+
+  while(pool.length < 20){
+    const item = generateItem();
+    const key = factKey(item);
+    if(!seen.has(key)){
+      seen.add(key);
+      pool.push(item);
+    }
+  }
+  return pool;
+}
+
+function startSession(){
+  clearInterval(timerId);
+
+  const pool = buildPool();
+
+  session = {
+    pool:[...pool],
+    remaining:[...pool],
+    totalUnique:pool.length,
+    asked:0,
+    correct:0,
+    score:0,
+    streak:0,
+    current:null,
+    awaitNext:false,
+    sessionType:$('#sessionType').value,
+    stats:new Map(),
+    timeLeft:0
+  };
+
+  $('#live').style.display = 'block';
+  startTimer();
+  nextQuestion();
+}
+
+function startTimer(){
+  clearInterval(timerId);
+  const val = $('#timerSel').value;
+
+  if(val === 'off'){
+    $('#timerBadge').textContent = 'Timer: Off';
+    return;
+  }
+
+  session.timeLeft = Number(val);
+  $('#timerBadge').textContent = 'Timer: ' + session.timeLeft + 's';
+
+  timerId = setInterval(() => {
+    if(!session) return;
+    session.timeLeft--;
+    $('#timerBadge').textContent = 'Timer: ' + session.timeLeft + 's';
+
+    if(session.timeLeft <= 0){
+      clearInterval(timerId);
+      popup('Time is up!', false);
+      showResultsAndEnd();
+    }
+  },1000);
+}
+
+function updateBadges(){
+  if(!session) return;
+
+  const acc = session.asked ? Math.round(100 * session.correct / session.asked) : 0;
+  const done = session.totalUnique - session.remaining.length;
+
+  $('#countBadge').textContent = session.sessionType === 'mastery'
+    ? 'Done ' + done + '/' + session.totalUnique
+    : 'Q ' + (session.asked + 1);
+
+  $('#scoreBadge').textContent = 'Score ' + session.score;
+  $('#streakBadge').textContent = 'Streak ' + session.streak;
+  $('#accBadge').textContent = session.asked ? 'Accuracy ' + acc + '%' : 'Accuracy -';
+}
+
+function nextQuestion(){
+  if(!session) return;
+
+  if(session.remaining.length === 0){
+    if(session.sessionType === 'endless'){
+      session.remaining = [...session.pool];
+      popup('New round starting.', true);
+    }else{
+      showResultsAndEnd();
+      return;
+    }
+  }
+
+  const idx = rnd(0, session.remaining.length - 1);
+  const item = session.remaining.splice(idx,1)[0];
+  session.current = item;
+  session.awaitNext = false;
+
+  $('#answer').value = '';
+  $('#answer').focus();
+  $('#submitBtn').disabled = false;
+  $('#nextBtn').disabled = true;
+  $('#visual').style.display = 'none';
+  $('#feedback').className = 'feedback';
+  $('#feedback').textContent = '';
+
+  if(item.skill === 'double'){
+    $('#skillBadge').textContent = 'Skill: Doubling';
+    $('#promptLabel').textContent = 'Double this number';
+    $('#questionText').textContent = 'Double';
+  }else{
+    $('#skillBadge').textContent = 'Skill: Halving';
+    $('#promptLabel').textContent = 'Find half of this number';
+    $('#questionText').textContent = 'Half of';
+  }
+
+  $('#numberText').textContent = item.display;
+  updateBadges();
+}
+
+function dotSet(count){
+  const dots = document.createElement('div');
+  dots.className = 'dots';
+  const max = Math.min(count,40);
+  for(let i=0;i<max;i++){
+    const d = document.createElement('div');
+    d.className = 'dot';
+    dots.appendChild(d);
+  }
+  return dots;
+}
+
+function visualBox(title, value, dotCount){
+  const box = document.createElement('div');
+  box.className = 'visual-box';
+  box.innerHTML = '<div>' + title + '</div><b>' + value + '</b>';
+  box.appendChild(dotSet(dotCount));
+  return box;
+}
+
+function showVisual(item){
+  const row = $('#visualRow');
+  row.innerHTML = '';
+  $('#visual').style.display = 'block';
+
+  if(item.skill === 'double'){
+    $('#visualTitle').textContent = 'Doubling means making two equal groups.';
+    row.appendChild(visualBox('Group 1', item.display, Math.min(item.scaled / item.scale, 40)));
+    const plus = document.createElement('div');
+    plus.className = 'arrow';
+    plus.textContent = '+';
+    row.appendChild(plus);
+    row.appendChild(visualBox('Group 2', item.display, Math.min(item.scaled / item.scale, 40)));
+    const equals = document.createElement('div');
+    equals.className = 'arrow';
+    equals.textContent = '=';
+    row.appendChild(equals);
+    row.appendChild(visualBox('Answer', item.ansDisplay, 40));
+  }else{
+    $('#visualTitle').textContent = 'Halving means splitting into two equal parts.';
+    row.appendChild(visualBox('Start', item.display, 40));
+    const arrow = document.createElement('div');
+    arrow.className = 'arrow';
+    arrow.textContent = '->';
+    row.appendChild(arrow);
+    row.appendChild(visualBox('Half', item.ansDisplay, 30));
+    row.appendChild(visualBox('Half', item.ansDisplay, 30));
+  }
+}
+
+function parseAnswer(raw){
+  raw = raw.trim().replace(',','.');
+  if(raw === '') return null;
+  if(!/^-?\d+(\.\d+)?$/.test(raw)) return null;
+  return Number(raw);
+}
+
+function submitAnswer(){
+  if(!session || !session.current || session.awaitNext) return;
+
+  const val = parseAnswer($('#answer').value);
+  if(val === null){
+    popup('Numbers only', false);
+    return;
+  }
+
+  const item = session.current;
+  const correctValue = item.ansScaled / item.scale;
+  const ok = Math.abs(val - correctValue) < 0.000001;
+
+  session.asked++;
+
+  const key = factKey(item);
+  if(!session.stats.has(key)){
+    session.stats.set(key,{
+      display:prettyFact(item),
+      ans:item.ansDisplay,
+      wrongAttempts:0
+    });
+  }
+
+  const st = session.stats.get(key);
+
+  if(ok){
+    beep(true);
+    session.correct++;
+    session.streak++;
+    session.score += 10 + Math.min(session.streak * 2,10);
+
+    $('#feedback').className = 'feedback good';
+    $('#feedback').textContent = 'Correct! Answer: ' + item.ansDisplay;
+    showVisual(item);
+  }else{
+    beep(false);
+    session.streak = 0;
+    st.wrongAttempts++;
+
+    $('#feedback').className = 'feedback bad';
+    $('#feedback').textContent = 'Incorrect. Correct answer: ' + item.ansDisplay;
+
+    session.remaining.push(item);
+  }
+
+  session.awaitNext = true;
+  $('#submitBtn').disabled = true;
+  $('#nextBtn').disabled = false;
+  updateBadges();
+}
+
+function showResultsAndEnd(){
+  if(!session) return;
+
+  const missed = [];
+  for(const st of session.stats.values()){
+    if(st.wrongAttempts > 0) missed.push(st);
+  }
+
+  missed.sort((a,b) => b.wrongAttempts - a.wrongAttempts);
+
+  const acc = session.asked ? Math.round(100 * session.correct / session.asked) : 0;
+
+  $('#resultsSummary').textContent =
+    'Completed ' + session.totalUnique + ' questions. Attempts: ' + session.asked + '. Accuracy: ' + acc + '%.';
+
+  const list = $('#resultsList');
+  list.innerHTML = '';
+
+  if(missed.length === 0){
+    const row = document.createElement('div');
+    row.className = 'rowline';
+    row.innerHTML = '<b>Perfect!</b><span>0 missed questions</span>';
+    list.appendChild(row);
+  }else{
+    missed.forEach(st => {
+      const row = document.createElement('div');
+      row.className = 'rowline';
+      row.innerHTML = '<span><b>' + st.display + '</b> = ' + st.ans + '</span><span>Missed ' + st.wrongAttempts + ' time(s)</span>';
+      list.appendChild(row);
+    });
+  }
+
+  $('#resultsModal').classList.add('active');
+  clearInterval(timerId);
+  session = null;
+  $('#live').style.display = 'none';
+}
+
+function autoRestart(){
+  $('#resultsModal').classList.remove('active');
+  startSession();
+}
+
+$('#submitBtn').onclick = submitAnswer;
+
+$('#nextBtn').onclick = () => {
+  if(session && session.awaitNext){
+    nextQuestion();
+  }
+};
+
+$('#answer').addEventListener('keydown', e => {
+  if(e.key === 'Enter'){
+    e.preventDefault();
+    if(!session) return;
+    if(session.awaitNext) nextQuestion();
+    else submitAnswer();
+  }
+});
+
+$('#answer').addEventListener('input', () => {
+  if(!$('#instantToggle').checked) return;
+  if(!session || !session.current || session.awaitNext) return;
+
+  const val = parseAnswer($('#answer').value);
+  if(val === null) return;
+
+  const correctValue = session.current.ansScaled / session.current.scale;
+  if(Math.abs(val - correctValue) < 0.000001){
+    submitAnswer();
+  }
+});
+
+$('#skill').addEventListener('change', autoRestart);
+$('#numType').addEventListener('change', autoRestart);
+$('#digits').addEventListener('change', autoRestart);
+$('#decimals').addEventListener('change', autoRestart);
+$('#sessionType').addEventListener('change', autoRestart);
+$('#timerSel').addEventListener('change', autoRestart);
+
+$('#hcToggle').addEventListener('change', e => {
+  document.body.classList.toggle('hc', e.target.checked);
+});
+
+$('#restartBtn').onclick = () => {
+  $('#resultsModal').classList.remove('active');
+  startSession();
+};
+
+$('#closeResults').onclick = () => {
+  $('#resultsModal').classList.remove('active');
+};
+
+window.addEventListener('load', startSession);
+</script>
+</body>
+</html>
